@@ -57,7 +57,7 @@ class Settings:
     years: float = 5.0
     dt: float = 0.01
     start_year: int = 2023
-    # --- Compatibility with the current .alp (see README, "Differences") ---
+    # --- Compatibility with the current .alp (see docs/technical_notes.md, "Differences") ---
     anylogic_urban_birth_bug: bool = False   # BirthRateUrban = zoneArray("birth_rate_rural")
     anylogic_abroad_plus_mf: bool = False    # RuralToAbroad = ... + MigrationFactor
 
