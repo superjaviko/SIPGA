@@ -1202,7 +1202,7 @@ with tabs["Drivers"]:
 with tabs["Population"]:
     national_chart(["PopTotal"], "Total population in Egypt (rural + urban)",
                    "People living in the 5 zones. Emigrants abroad are not included.", ytitle="people")
-    zone_chart("Rural", "Rural population by zone", "Rural residents. Greater Cairo has no rural population in the data.",
+    zone_chart("Rural", "Rural population by zone", "Rural residents. Alexandria has no rural population in the data.",
                ytitle="people")
     zone_chart("Urban", "Urban population by zone", "Urban residents. Greater Cairo is by far the largest city region.",
                ytitle="people")
