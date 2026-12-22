@@ -1,1 +1,1 @@
-# SIPGA (Simulator Platform and Intelligent Grain Allocation)
+# SIPGA (Simulator Platform for Intelligent Grain Allocation)
