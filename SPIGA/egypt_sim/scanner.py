@@ -69,11 +69,11 @@ _DEATH = [r"death.?rate", r"\bcdr\b", r"crude death", r"sp\.dyn\.cdrt", r"deaths
 _ELMPS = "ELMPS 2023 by governorate: elmps2023_governorates_long.csv or elmps2023_governorates.xlsx"
 _CAPMAS_VITAL = "CAPMAS vital statistics (births/deaths per 1000 by urban/rural), or World Bank SP.DYN.CBRT.IN / SP.DYN.CDRT.IN"
 _MIG = ("ELMPS migration module; in this project: anylogic/fuentes_tasas_migracion_elmps2023.xlsx "
-        "(sheet Param_entre_zonas) or parametros_zonas_anylogic.xlsx")
+        "(sheet Param_entre_zonas) or zone_parameters_anylogic.xlsx")
 _EDU = ("ELMPS educational attainment of adults; World Bank SE.SEC.CUAT.UP.ZS and SE.TER.CUAT.ST.ZS "
         "(population 25+ that completed at least upper secondary / tertiary). School completion rates are NOT valid")
 _POPWORDS = r"pop|inhabit|resident|people|persons|habitant|poblaci|popolaz|total population"
-_ABROAD = "ELMPS migration module (members abroad, returnees); in this project: parametros_zonas_anylogic.xlsx"
+_ABROAD = "ELMPS migration module (members abroad, returnees); in this project: zone_parameters_anylogic.xlsx"
 
 PATTERNS: list[Pattern] = [
     # ---- zone_parameters

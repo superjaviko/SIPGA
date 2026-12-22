@@ -1,8 +1,8 @@
 """Logos and credits of the simulator (header strip, footer, sidebar and About tab).
 
-Everything is read from the ``branding/`` folder next to app.py, so it can be changed without touching code:
+Everything is read from two folders next to app.py, so it can be changed without touching code:
   branding/credits.json   names, institutions, funding, version...
-  branding/logos/         logo images, shown in alphabetical order
+  img/                    logo images (1_name.png, 2_name.png...), next to the screenshots
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 BRANDING_DIR = Path(__file__).resolve().parent.parent / "branding"
-LOGO_DIR = BRANDING_DIR / "logos"
+LOGO_DIR = BRANDING_DIR.parent / "img"
 LOGO_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml",
               ".webp": "image/webp", ".gif": "image/gif"}
 
@@ -41,13 +41,14 @@ def load_credits() -> dict:
 
 
 def logo_files() -> list[Path]:
+    """Numbered images of img/ (1_name.png, 2_name.png...); the screenshots there have no number."""
     if not LOGO_DIR.is_dir():
         return []
-    return sorted((p for p in LOGO_DIR.iterdir() if p.suffix.lower() in LOGO_TYPES), key=lambda p: p.name.lower())
+    return sorted((p for p in LOGO_DIR.iterdir() if p.suffix.lower() in LOGO_TYPES and p.name[0].isdigit()), key=lambda p: p.name.lower())
 
 
 def logo_entries(c: dict) -> list[tuple[Path, str]]:
-    """(file, label) pairs: the "logos" list of credits.json if given, otherwise every file in the folder."""
+    """(file, label) pairs: the "logos" list of credits.json if given, otherwise every numbered image in img/."""
     out = []
     for e in c.get("logos") or []:
         p = LOGO_DIR / str(e.get("file", ""))
@@ -190,5 +191,5 @@ def render_about(st, c: dict) -> None:
     if links:
         st.markdown("  \n".join(links))
     if not devs or not strip:
-        st.caption("To change this page, edit `branding/credits.json` and put the logos in `branding/logos/` "
+        st.caption("To change this page, edit `branding/credits.json` and put the logos in `img/` "
                    "(next to app.py), then reload the page.")

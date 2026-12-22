@@ -349,10 +349,10 @@ with tabs["🤖 Data agent"]:
         else:
             st.caption("No files yet.")
         if st.button("📦 Add the model's own data files (ELMPS 2023 / CAPMAS)",
-                     help="Adds data/parametros_zonas_anylogic.xlsx and data/escenarios_push_pull.xlsx as sources: "
+                     help="Adds data/zone_parameters_anylogic.xlsx and data/scenarios_push_pull.xlsx as sources: "
                           "a scan of these two files fills all inputs."):
             d_ = Path(__file__).resolve().parent / "data"
-            for fn in ("parametros_zonas_anylogic.xlsx", "escenarios_push_pull.xlsx"):
+            for fn in ("zone_parameters_anylogic.xlsx", "scenarios_push_pull.xlsx"):
                 srcs[fn] = load_source_cached(fn, (d_ / fn).read_bytes())
                 st.session_state.setdefault("pending_scan", []).append(fn)
             st.rerun()
@@ -816,14 +816,14 @@ with tabs["🤖 Data agent"]:
 
 # ---------------------------------------------------------------- input data (rendered first: the run uses it)
 TABLE_INFO = [
-    ("zone_parameters", "Zone parameters (parametros_zonas_anylogic.xlsx)",
+    ("zone_parameters", "Zone parameters (zone_parameters_anylogic.xlsx)",
      "Initial population, birth/death rates, inter-zone and abroad rates, destination shares "
      "(each dest_from_* column must sum to 1), houses, returns."),
-    ("scalar_parameters", "Scalar parameters (parametros_zonas_anylogic.xlsx)",
+    ("scalar_parameters", "Scalar parameters (zone_parameters_anylogic.xlsx)",
      "Rural↔urban migration, household size, construction/demolition, Population-sector shares and indices."),
-    ("lookup_tables", "Lookup tables (parametros_zonas_anylogic.xlsx)",
+    ("lookup_tables", "Lookup tables (zone_parameters_anylogic.xlsx)",
      "AttractionDueToHousing and ConstructionMultiplier (x = households per house)."),
-    ("factor_t0", "Push-pull factors in 2023 (escenarios_push_pull.xlsx)",
+    ("factor_t0", "Push-pull factors in 2023 (scenarios_push_pull.xlsx)",
      "Values of each factor at t0 by zone: unemployment, wage, services, safety, networks outside, theta."),
 ]
 with tabs["Input data"]:
@@ -831,8 +831,8 @@ with tabs["Input data"]:
     st.markdown("Edit any cell (double-click), then press **▶ Run simulation**. "
                 "These are the same tables that AnyLogic imports into its Database.")
     u1, u2 = st.columns(2)
-    f_zone = u1.file_uploader("Upload parametros_zonas_anylogic.xlsx", type="xlsx", key=f"up_zone_{v}")
-    f_scen = u2.file_uploader("Upload escenarios_push_pull.xlsx", type="xlsx", key=f"up_scen_{v}")
+    f_zone = u1.file_uploader("Upload zone_parameters_anylogic.xlsx", type="xlsx", key=f"up_zone_{v}")
+    f_scen = u2.file_uploader("Upload scenarios_push_pull.xlsx", type="xlsx", key=f"up_scen_{v}")
     b1, b2 = st.columns(2)
     if b1.button("Load uploaded files", disabled=not (f_zone or f_scen)):
         try:
@@ -872,11 +872,11 @@ with tabs["Input data"]:
         return buf.getvalue()
 
     d1, d2 = st.columns(2)
-    d1.download_button("Download edited parametros_zonas_anylogic.xlsx",
+    d1.download_button("Download edited zone_parameters_anylogic.xlsx",
                        tables_xlsx(["zone_parameters", "scalar_parameters", "lookup_tables"]),
-                       file_name="parametros_zonas_anylogic.xlsx")
-    d2.download_button("Download edited escenarios_push_pull.xlsx", tables_xlsx(["factor_t0"]),
-                       file_name="escenarios_push_pull.xlsx")
+                       file_name="zone_parameters_anylogic.xlsx")
+    d2.download_button("Download edited scenarios_push_pull.xlsx", tables_xlsx(["factor_t0"]),
+                       file_name="scenarios_push_pull.xlsx")
     st.caption("The downloaded files keep the AnyLogic sheet names, so you can re-import them into AnyLogic.")
 
 # ---------------------------------------------------------------- run

@@ -3,7 +3,7 @@
 Python replica of the AnyLogic System Dynamics model **EgyptEmigrationSDV2_6Flow11**, with a graphical interface in the browser (Streamlit).
 
 - Same 4 sectors: **Population**, **Governorate**, **HousingSector** and **Conditions** (push-pull).
-- Same data: reads `parametros_zonas_anylogic.xlsx` and `escenarios_push_pull.xlsx` (folder `data/`).
+- Same data: reads `zone_parameters_anylogic.xlsx` and `scenarios_push_pull.xlsx` (folder `data/`).
 - Same integration: Euler, dt = 0.01 years, 5 zones, stocks Rural, Urban, Abroad, Houses and NativesOut.
 - Same menu: buttons S1, S2, S3, rural and urban sliders, Reset, and Epsilon/EpsilonNet under "Advanced".
 
@@ -29,7 +29,7 @@ Total population at the end of 2027: 112.1 M in both. To repeat the check: `pyth
 - **Death rates × 1.0326** (0.00454 rural, 0.00743 urban): fitted to CAPMAS deaths 2024-2025.
 - **HouseholdSize 3.735** (was 3.571) and houses_initial = urban_initial ÷ 3.735: fitted to 11.8 M CAPMAS urban households (1-Jan-2025).
 
-`data/parametros_zonas_anylogic.xlsx` holds the calibrated values. `data/alp_reference/` keeps the data of the current .alp, used by `validate.py`. Do not keep −4 %/yr to 2050. The AnyLogic steps are in `anylogic/guia_calibracion_modelo.md`.
+`data/zone_parameters_anylogic.xlsx` holds the calibrated values. `data/alp_reference/` keeps the data of the current .alp, used by `validate.py`. Do not keep −4 %/yr to 2050. The AnyLogic steps are in `anylogic/guia_calibracion_modelo.md`.
 
 ## Differences from the current .alp (please read)
 
@@ -59,7 +59,8 @@ Total population at the end of 2027: 112.1 M in both. To repeat the check: `pyth
 | `app.py` | the graphical interface |
 | `validate.py` | comparison with AnyLogic |
 | `requirements.txt` | required libraries |
-| `data/` | the two Excel files |
+| `data/` | the two Excel files (`alp_reference/`: reference data for `validate.py`; `test/`: sample CSV files) |
+| `img/` | logos and screenshots |
 | `egypt_sim/data.py` | reads the Excel files |
 | `egypt_sim/model.py` | the equations (the engine) |
 | `egypt_sim/sensitivity.py` | uncertainty analysis (Monte Carlo, tornado) |
@@ -128,11 +129,11 @@ pip install -r requirements.txt --upgrade
 
 ## Logos and credits (About tab)
 
-The logos and the credits are not in the code: they are in the `branding` folder next to `app.py`.
+The logos and the credits are not in the code: they are in the `branding` and `img` folders next to `app.py`.
 
-- `branding/logos/`: put the logo images here (PNG with transparent background works best, JPG and SVG also work). They appear in a white band at the top of the page and in the **About** tab, left to right in alphabetical order (name them `1_cerere.png`, `2_university.png`... to choose the order).
+- `img/`: put the logo images here (PNG with transparent background works best, JPG and SVG also work). They appear in a white band at the top of the page and in the **About** tab, left to right in alphabetical order (name them `1_cerere.png`, `2_university.png`... to choose the order; the number is needed, because the screenshots of this README are in the same folder).
 - `branding/credits.json`: developer(s), institutions, funding, data sources, version, year, contact. Values written as `[like this]` are placeholders and are not shown. The developer and project also appear at the bottom of the side menu and in the footer.
-- The `"logos"` list in `credits.json` sets the order and the small label under each logo (now CERERE and PRIMA, without labels; the brain logo is only in the About us card; write `\n` in a label to break the line). If the list is empty, every file in the folder is shown.
+- The `"logos"` list in `credits.json` sets the order and the small label under each logo (now CERERE and PRIMA, without labels; the brain logo is only in the About us card; write `\n` in a label to break the line). If the list is empty, every numbered image in `img/` is shown.
 - The `"about_us"` block sets the **About us** card at the top of the About tab (logo, name and website).
 - `"footer_logo"` is the logo shown centred just above the footer text (now the Human Systems Symbiosis Lab brain, linked to its website).
 - To show one logo at the top of the side menu too, write its file name in `"main_logo"`.
