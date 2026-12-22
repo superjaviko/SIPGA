@@ -1,0 +1,3 @@
+Put the logo files here (PNG, JPG or SVG; PNG with transparent background works best).
+They are shown left to right in alphabetical order, so name them 1_cerere.png, 2_university.png, ...
+To also show one logo at the top of the side menu, write its file name in "main_logo" in ../branding/credits.json.

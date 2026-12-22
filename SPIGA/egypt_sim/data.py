@@ -1,8 +1,8 @@
 """Loads data from the Excel files of the AnyLogic model.
 
 Reads the same tables that AnyLogic imports into its Database:
-  - parametros_zonas_anylogic.xlsx : zone_parameters, scalar_parameters, lookup_tables
-  - escenarios_push_pull.xlsx      : factor_t0
+  - zone_parameters_anylogic.xlsx : zone_parameters, scalar_parameters, lookup_tables
+  - scenarios_push_pull.xlsx      : factor_t0
 """
 from __future__ import annotations
 
@@ -26,8 +26,8 @@ IS_RURAL = np.array([1.0, 1.0, 0.0, 0.0, 0.0])
 JOBS_BASE = np.array([0.0155, 0.0154, 0.0116, 0.0092, 0.0116])
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-ZONE_XLSX = DATA_DIR / "parametros_zonas_anylogic.xlsx"
-SCEN_XLSX = DATA_DIR / "escenarios_push_pull.xlsx"
+ZONE_XLSX = DATA_DIR / "zone_parameters_anylogic.xlsx"
+SCEN_XLSX = DATA_DIR / "scenarios_push_pull.xlsx"
 
 # Local copies may use abroad_* instead of emig_*. Both names are accepted.
 _ALIASES = {

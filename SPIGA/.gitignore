@@ -1,5 +1,5 @@
 # Never commit secrets: the Claude API key goes in Streamlit Cloud → Settings → Secrets
-.streamlit/secrets.toml
+secrets.toml
 .venv/
 __pycache__/
 *.pyc

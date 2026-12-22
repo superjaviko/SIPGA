@@ -1,301 +1,199 @@
-# Egypt Migration Simulator (Python)
+# SPIGA user manual
 
-Python replica of the AnyLogic System Dynamics model **EgyptEmigrationSDV2_6Flow11**, with a graphical interface in the browser (Streamlit).
+This manual explains how to install SPIGA, run a simulation and read the results. You do not need to know how to program. For a general description of the project, see the [main README](../README.md).
 
-- Same 4 sectors: **Population**, **Governorate**, **HousingSector** and **Conditions** (push-pull).
-- Same data: reads `parametros_zonas_anylogic.xlsx` and `escenarios_push_pull.xlsx` (folder `data/`).
-- Same integration: Euler, dt = 0.01 years, 5 zones, stocks Rural, Urban, Abroad, Houses and NativesOut.
-- Same menu: buttons S1, S2, S3, rural and urban sliders, Reset, and Epsilon/EpsilonNet under "Advanced".
+1. [Install SPIGA](#1-install-spiga)
+2. [Open and close it](#2-open-and-close-it)
+3. [Your first simulation](#3-your-first-simulation)
+4. [Choose and change a scenario](#4-choose-and-change-a-scenario)
+5. [Read the results](#5-read-the-results)
+6. [Use your own data](#6-use-your-own-data)
+7. [Edit the data by hand](#7-edit-the-data-by-hand)
+8. [Measure the uncertainty](#8-measure-the-uncertainty)
+9. [Download the results](#9-download-the-results)
+10. [Solve common problems](#10-solve-common-problems)
+11. [More information](#11-more-information)
 
+## 1. Install SPIGA
 
-**Start without data.** The simulator opens with all 38 data inputs empty and no results. Load data in the **🤖 Data agent** tab (drop files, or press *📦 Add the model's own data files* and *Scan files*) or in **Input data** (*Load the model's original data*). As soon as every input has a value the model runs, and the headline numbers and the population of each zone are animated through the simulated years (turn it off, or replay it, in the sidebar). The behavioural assumptions of the model (Index* weights, lookup tables, scenarios) are not data inputs and stay loaded.
+You only do this once. The commands are for Windows.
 
-## Validation against AnyLogic
+1. Install **Python 3.11 or newer** from [python.org](https://www.python.org/downloads/). In the installer, tick **Add python.exe to PATH**.
+2. On the [GitHub page](https://github.com/superjaviko/SIPGA), press **Code → Download ZIP** and extract it. If you use Git, clone the repository instead.
+3. Open the extracted folder, then the `SPIGA` folder inside it (the one that contains `app.py`). Right-click an empty area and choose **Open in Terminal**.
+4. Type these lines one at a time:
 
-Upper Egypt, end of 2027 (t = 5):
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-| Scenario | Prop AnyLogic | Prop Python | Abroad AnyLogic | Abroad Python |
-|---|---|---|---|---|
-| S1 Continuity | 1.093 | 1.094 | 947,000 | 947,008 |
-| S2 Rural Resilience | 1.018 | 1.019 | 920,000 | 919,592 |
-| S3 Problematic | 1.164 | 1.165 | 1,065,000 | 1,064,843 |
+On Mac or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate` for the first two lines.
 
-Total population at the end of 2027: 112.1 M in both. To repeat the check: `python validate.py`.
+**Optional check:** `python validate.py` should end with `Result: matches AnyLogic`.
 
-## Calibration against CAPMAS (December 2026)
+## 2. Open and close it
 
-- **BirthTrend = −4.0 %/yr** (setting `birth_trend`): birth rates × exp(trend × (t − 0.5)), fitted to CAPMAS births 2023-2025.
-- **ReclassRate = 0.0018 /yr** (setting `reclass_rate`): rural → urban reclassification, not affected by Prop or housing. It is fitted to the census urban-share trend 2006-2017 (−0.055 pp/yr).
-- **Death rates × 1.0326** (0.00454 rural, 0.00743 urban): fitted to CAPMAS deaths 2024-2025.
-- **HouseholdSize 3.735** (was 3.571) and houses_initial = urban_initial ÷ 3.735: fitted to 11.8 M CAPMAS urban households (1-Jan-2025).
+Open a terminal in the `SPIGA` folder and type:
 
-`data/parametros_zonas_anylogic.xlsx` holds the calibrated values. `data/alp_reference/` keeps the data of the current .alp, used by `validate.py`. Do not keep −4 %/yr to 2050. The AnyLogic steps are in `anylogic/guia_calibracion_modelo.md`.
+```
+.venv\Scripts\activate
+streamlit run app.py
+```
 
-## Differences from the current .alp (please read)
+The browser opens at `http://localhost:8501`. If Streamlit asks for an email the first time, leave it empty and press Enter.
 
-1. **BirthRateUrban reads the rural column.** In Governorate, the parameter `BirthRateUrban` has the value `zoneArray("birth_rate_rural")` (0.0219 instead of 0.0164). This adds about 240,000 urban births per year, and the 2027 population comes out at 112.1 M instead of 110.9 M.
-   - Python uses the correct urban rate by default.
-   - To get exactly the AnyLogic numbers, tick **Advanced → Replicate current .alp** in the app.
-   - Fix in AnyLogic: in Governorate → BirthRateUrban, change the value to `zoneArray("birth_rate_urban")`.
-2. **RuralToAbroad adds `+ MigrationFactor`** at the end of the formula (≈ 1 person per year). It changes nothing visible, but it is not needed. Python does not add it (the code has an option `anylogic_abroad_plus_mf` to replicate it).
-3. **PriceR and PriceU** are 1 in the Simulation experiment (= +1 %/year bread price inflation in S1). In Python the bread price sliders start at 0. Buttons S1–S3 do not change them, like `loadScenario`.
+To close SPIGA, go back to the terminal and press `Ctrl + C`.
 
-## Step by step in VS Code (Windows)
+## 3. Your first simulation
 
-### 1. Install (once)
+SPIGA opens **without data**, so the results are empty at first.
 
-1. Install **Python 3.11 or newer (3.13 works)** from python.org. In the installer, tick **"Add python.exe to PATH"**.
-2. Install **VS Code** (code.visualstudio.com).
-3. Open VS Code → Extensions icon (squares on the left) → search **Python** (by Microsoft) → Install.
+![SPIGA when it opens](img/manual_start.png)
 
-### 2. Open the simulator folder
+1. In the **🤖 Data agent** tab, press **📦 Add the model's own data files (ELMPS 2023 / CAPMAS)**.
+2. Press **🔎 Scan files**. After a few seconds you should see **38 found**.
+3. Press **▶ Run simulation** at the top of the left sidebar.
+4. Open the **Overview** tab to read the results.
 
-1. Download `python_simulator.zip` from the project, right-click → **Extract All…** → for example into `C:\Users\jerne\Models`.
-2. In VS Code: **File → Open Folder…** → choose `C:\Users\jerne\Models\python_simulator`.
-3. On the left you will see:
+**Shortcut:** in the **Input data** tab, press **Load the model's original data**. The model then runs by itself the first time.
 
-| File | What it is |
+![Results in the Overview tab](img/dashboard_overview.png)
+
+## 4. Choose and change a scenario
+
+Everything is in the left sidebar.
+
+1. Press **S1**, **S2** or **S3**. The sliders move to the values of that scenario.
+2. If you want, move any slider. The scenario name then shows *(modified)*.
+3. Press **▶ Run simulation**. Results do not change until you press it.
+
+| Button | Scenario | What changes |
+|---|---|---|
+| S1 | Continuity | Nothing: current trends continue |
+| S2 | Rural Resilience | More rural jobs, income, land and services, safer villages, 10 % more returns |
+| S3 | Problematic | Fewer jobs, −4 %/year real income, less house building, worse land and safety, 20 % more pull abroad, 20 % fewer returns |
+
+**The sliders**
+
+| Group | Sliders | How to read them |
+|---|---|---|
+| Economic factors | Work, Real income, Bread price, Land | Change per year; 0 = no change beyond the natural trend |
+| Economic factors | Housing | Multiplies house building; 1 = as today |
+| Social factors | Services, Safety | Change per year; 0 = no change |
+| Abroad | Emigration pull, Returns | Multipliers; 1 = as today |
+
+**Other controls**
+
+- **↺ Reset sliders to scenario** goes back to the values of the chosen scenario.
+- **Auto-run when inputs change** updates the results at once, without pressing Run.
+- **Animate the results when running** and **⟲ Replay the animation** control the short animation.
+- **Compare S1, S2 and S3 in the charts** draws the three scenarios together in the chart tabs. Press Run after you turn it on.
+- **Advanced** contains the **Horizon** (1 to 30 years from 2023; 5 by default), the time step and the model assumptions. Keep the default assumptions unless you know the model.
+
+> **Long horizons:** by default, birth rates keep falling 4 % a year. This fits recent years but is not realistic up to 2050. For long runs, move **BirthTrend** in *Advanced* closer to 0.
+
+## 5. Read the results
+
+The cards at the top show the main figures at the end of the run and the change since 2023.
+
+| Tab | What you find |
 |---|---|
-| `app.py` | the graphical interface |
-| `validate.py` | comparison with AnyLogic |
-| `requirements.txt` | required libraries |
-| `data/` | the two Excel files |
-| `egypt_sim/data.py` | reads the Excel files |
-| `egypt_sim/model.py` | the equations (the engine) |
-| `egypt_sim/sensitivity.py` | uncertainty analysis (Monte Carlo, tornado) |
-| `egypt_sim/agent.py` | Data agent: reads source files and proposes input values (Claude API) |
-| `egypt_sim/insights.py` | key findings and drivers, computed from the results |
-| `egypt_sim/theme.py` | colours, chart style and card layout |
-| `.streamlit/config.toml` | the app theme (light, blue accent) |
+| **Overview** | Key findings, comparison of S1, S2 and S3, and a glossary |
+| **Drivers** | Why the population changes, what pushes people to leave each zone, and which zones gain or lose people |
+| **Population** | Total, rural and urban population by zone |
+| **Push-pull** | Tendency to leave, attraction, retention and unemployment by zone |
+| **Migration** | Moves between zones, and between villages and cities |
+| **Abroad** | Egyptians abroad, departures and returns |
+| **Housing** | Urban houses and households per house |
+| **Uncertainty** | How sure the results are ([section 8](#8-measure-the-uncertainty)) |
+| **Table** | Values by zone for the year you choose |
+| **About** | Credits, funding and data sources |
 
-### 3. Create the environment and install the libraries (once)
+**Four words you will see often**
 
-Open the terminal (**Terminal → New Terminal**) and type only these command lines, one at a time:
+| Word | Meaning |
+|---|---|
+| **Prop** | Tendency to move to another zone. 1 = the 2023 rate; 1.10 = 10 % more people leave |
+| **PropAbroad** | The same for emigration abroad |
+| **Attr** | How attractive a zone is as a destination |
+| **Retention** | Above 1, people are more likely to stay than in 2023; below 1, more likely to leave |
 
-```
-cd C:\Users\jerne\Models\python_simulator
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
+Results are scenarios, not forecasts: they show what would happen under the chosen assumptions.
 
-If PowerShell says it cannot run scripts, first type `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, and repeat the activate line.
+## 6. Use your own data
 
-### 4. Check it matches AnyLogic
+The **🤖 Data agent** looks in your files for the 38 inputs the model needs. It accepts Excel, CSV, TSV, PDF, Parquet, Stata (`.dta`), JSON and text files, for example from CAPMAS, FAOSTAT, the World Bank or ELMPS.
 
-```
-python validate.py
-```
+1. **Drop your files** in the first box. Nothing changes yet.
+2. Choose how to insert values under **⚙ Options**: *Replace with the values found* or *Fill only empty cells*.
+3. Press **🔎 Scan files**.
+4. Read the **📋 Agent report**: whether each file is useful, what changed and what is still missing.
+5. **Review** the values found. Mark rows **✓ correct** or **✗ wrong** and press **🎓 Teach the agent**, so that it does better next time.
+6. Press **▶ Run simulation with these data**.
 
-It should end with `Result: matches AnyLogic`.
+![Review of the values found](img/manual_review.png)
 
-### 5. Open the interface
+- **↶ Undo the scan** restores the previous data.
+- Low-confidence values are shown but not inserted, unless you tick *Also insert low-confidence values*.
+- The model runs only when every input has a value. If something is missing, add another file or fill the cell in **Input data**.
 
-```
-streamlit run app.py
-```
+**Using AI (optional).** The scan works without AI. Turn on **🧠 Also recognise parameters by meaning (AI)** if your files use unusual names. You can choose:
 
-The first time, Streamlit asks for an email: leave it empty and press Enter. The browser opens at `http://localhost:8501`. To close it, go back to the terminal and press `Ctrl + C`.
+- **Ollama**: free, and it runs on your PC. Install it from [ollama.com](https://ollama.com) and run `ollama pull qwen3.5:9b` once.
+- **Claude API**: paid, and it needs an API key.
 
-Next time you only need:
+Always review what the AI proposes. Setup, costs and all the checks are in [Data agent, AI engines and online use](docs/data_agent_and_online.md).
 
-```
-cd C:\Users\jerne\Models\python_simulator
-.venv\Scripts\activate
-streamlit run app.py
-```
+> **Keep your keys safe:** never write an API key in a file that you upload to GitHub.
 
-## Updating an existing copy (December 2026 dashboard)
+## 7. Edit the data by hand
 
-If you already have the simulator in `C:\Users\jerne\Models\python_simulator`, extract the new zip over it (or copy these files): `app.py`, `README.md`, `requirements.txt`, `egypt_sim\insights.py` (new), `egypt_sim\theme.py` (new), `.streamlit\config.toml` (new folder) and `img\dashboard_*.png`. The model, data and `validate.py` did not change. Then, once:
+1. Open the **Input data** tab and double-click a cell.
+2. Correct any warning that appears under the tables.
+3. Press **▶ Run simulation**.
 
-```
-.venv\Scripts\activate
-pip install -r requirements.txt --upgrade
-```
+You can also upload your own `zone_parameters_anylogic.xlsx` and `scenarios_push_pull.xlsx` (with the same sheet names) and press **Load uploaded files**.
 
-(the dashboard needs Streamlit 1.50 or newer).
+Your changes last until you close or reload the page. To keep them, use the **Download edited…** buttons at the bottom of the tab and upload those files next time.
 
-## Dashboard (what you see first)
+## 8. Measure the uncertainty
 
-![Overview](img/dashboard_overview.png)
+Some inputs are assumptions or uncertain data. The **Uncertainty** tab runs the model many times with different values and shows the range of possible results.
 
-- **Header and KPI cards** (always visible): population, urban share, Egyptians abroad, and the two Upper Egypt propensities, each with its change since 2023.
-- **Overview tab**: *Key findings* written automatically from the run (population, cities, abroad, internal migration, drivers, housing), the **S1 / S2 / S3 comparison** (findings, table with differences vs S1, four small charts) and, after you run the Uncertainty tab, a short robustness check. A glossary explains Prop, PropAbroad, Attr and Retention.
-- **Drivers tab**: where the population change comes from (births, deaths, net emigration), which push-pull factor drives Prop or PropAbroad in each zone (the bars add up exactly to the change), and which zones gain or lose people.
-- Every chart has a one-line explanation under it; sliders have a ⓘ tooltip.
-- The findings only read the results: the model equations are unchanged and `python validate.py` still matches AnyLogic.
+1. Choose a scenario and press **▶ Run simulation**. That run is the base.
+2. In the **Uncertainty** tab, check the low and high value of each input. Untick the ones you want to keep fixed.
+3. Choose the number of runs. 200 is a good start.
+4. Press **▶ Run uncertainty analysis**.
+5. Choose an **Output** and read the charts:
+   - **Fan chart**: the most likely range over time. A wider band means more uncertainty.
+   - **Tornado**: how much each input changes the final result by itself.
+   - **Importance**: which inputs matter most when all of them change together.
 
-## Logos and credits (About tab)
+**Download uncertainty results (Excel)** saves everything.
 
-The logos and the credits are not in the code: they are in the `branding` folder next to `app.py`.
+## 9. Download the results
 
-- `branding/logos/`: put the logo images here (PNG with transparent background works best, JPG and SVG also work). They appear in a white band at the top of the page and in the **About** tab, left to right in alphabetical order (name them `1_cerere.png`, `2_university.png`... to choose the order).
-- `branding/credits.json`: developer(s), institutions, funding, data sources, version, year, contact. Values written as `[like this]` are placeholders and are not shown. The developer and project also appear at the bottom of the side menu and in the footer.
-- The `"logos"` list in `credits.json` sets the order and the small label under each logo (now CERERE and PRIMA, without labels; the brain logo is only in the About us card; write `\n` in a label to break the line). If the list is empty, every file in the folder is shown.
-- The `"about_us"` block sets the **About us** card at the top of the About tab (logo, name and website).
-- `"footer_logo"` is the logo shown centred just above the footer text (now the Human Systems Symbiosis Lab brain, linked to its website).
-- To show one logo at the top of the side menu too, write its file name in `"main_logo"`.
+In the **Download** tab, press **Download Excel**. The file contains the key findings, the scenario comparison, the settings, the national totals and all the variables by zone.
 
-After a change, reload the page in the browser (no need to restart).
+To get the detailed results of the three scenarios in one file, turn on **Compare S1, S2 and S3 in the charts** and press Run first.
 
-## Using the interface
+## 10. Solve common problems
 
-- **▶ Run simulation** (top of the sidebar): runs the model with the current sliders and input data, like the Run button in AnyLogic. When you change something, a blue note reminds you to press Run. Tick **Auto-run when inputs change** if you prefer the results to update at once.
-- **Left sidebar**: click S1, S2 or S3 and the sliders jump to the scenario values. Move any slider: the title says "(modified)". **Reset** goes back to the chosen scenario.
-- **Advanced**: Epsilon, EpsilonNet, Beta, KU, ThetaAbroad, horizon (up to 30 years, e.g. 2050), time step dt, and the checkbox to replicate the current .alp.
-- **Compare S1, S2 and S3 in the charts**: draws the three scenarios on the same charts in every tab (the Overview always compares them).
-- **Tabs**: Overview, Drivers, Population, Push-pull (Prop, PropAbroad, Attr, Retention, unemployment), Migration (between zones and rural↔urban), Abroad, Housing, Uncertainty, Table (values by zone for the year you choose), Download, Data agent, Input data.
-- **Input data**: the 4 tables that AnyLogic imports into its Database (zone_parameters, scalar_parameters, lookup_tables, factor_t0). Double-click a cell to edit it, then press Run. You can also upload your own Excel files (same sheet names), restore the original data, and download the edited tables as Excel files ready to re-import into AnyLogic. A warning appears if, for example, a dest_from_* column no longer sums to 1.
-- **Download**: an Excel file with the key findings, the S1/S2/S3 comparison, the settings, national totals and all variables by zone (yearly and monthly).
+| Problem | What to do |
+|---|---|
+| The results show "—" or *No results yet* | Load the data first ([section 3](#3-your-first-simulation)) |
+| I moved a slider and nothing changed | Press **▶ Run simulation**, or tick **Auto-run when inputs change** |
+| *Some input cells are empty* | Fill them in **Input data**, or add another file in **Data agent** |
+| Windows says it cannot run scripts | Type `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y` and activate again |
+| `streamlit` is not recognised | Activate the environment first: `.venv\Scripts\activate` |
+| An old `.xls` file cannot be read | Run `pip install -r requirements.txt` again, or save the file as `.xlsx` |
+| A very large file fails in the online app | Use a summary table by governorate or zone, or run SPIGA on your PC |
+| Ollama does not answer | Open Ollama and press **🔌 Test Ollama** in *Data agent → ⚙ Options*, or turn the AI off |
 
-## Uncertainty tab (sensitivity analysis)
+## 11. More information
 
-Many inputs are assumptions (Epsilon, EpsilonNet, ThetaAbroad, KU, Beta) or uncertain data (ReturnRate, AbroadRate, inter-zone and rural↔urban rates, birth rate). The **Uncertainty** tab:
-
-1. Takes the scenario currently shown (sidebar + Run) as the base.
-2. Lists the uncertain inputs with a low and high value. Edit the ranges, untick the ones to keep fixed. "×" inputs multiply the data (1 = data as it is); "log scale" samples wide ranges evenly (ReturnRate × 0.5–4 covers 0.03 vs 0.125).
-3. **▶ Run uncertainty analysis** runs the model 50–1000 times (Latin hypercube sampling; 200 runs ≈ 10 s for 5 years).
-4. Shows, for the output you choose:
-   - **Fan chart**: median, 50 % and 90 % ranges, and the base run.
-   - **Tornado**: how much the final value moves when one input goes to its low or high value (others at base).
-   - **Importance**: rank (Spearman) correlation between each input and the output when all inputs vary together.
-   - **Table** of all 8 outputs in the final year (base, p5, median, p95).
-5. **Download uncertainty results (Excel)**: inputs, every run, bands for each output, tornado and importance.
-
-The same functions can be used from Python: `from egypt_sim.sensitivity import monte_carlo, tornado, DEFAULT_PARAMS`.
-
-## Running it online (Streamlit Community Cloud)
-
-The app runs on share.streamlit.io from your GitHub repository (main file `app.py`). Everything works online except the local engine Ollama: Ollama only exists on your PC, so online the AI uses the **Claude API**. When Ollama does not answer, the *Engine* switch starts on "Claude API" by itself.
-
-**Add the Claude key as a secret (never in GitHub):**
-
-1. Get an API key: sign in at console.anthropic.com (a Claude Console account, separate from claude.ai) → *Settings → Billing*: add some credit (a few US$ is enough to start) → *API keys → Create key*. Copy it (it starts with `sk-ant-api03-`). A key with 0 credit fails with a "credit balance" message.
-2. On share.streamlit.io, open your app's menu **⋮ → Settings → Secrets** (or, in the running app, **Manage app → ⋮ → Settings → Secrets**).
-3. Paste this line, with your key between the quotes, and press **Save**:
-
-   ```toml
-   ANTHROPIC_API_KEY = "sk-ant-api03-..."
-   ```
-
-4. The app restarts in about a minute. In *Data agent → ⚙ Options* you should see "✓ Claude API key found".
-
-The key is stored by Streamlit, not in the repository. `.gitignore` excludes `.streamlit/secrets.toml`, and `.streamlit/secrets.toml.example` shows the format. To use the same secrets file on your PC, copy it to `.streamlit/secrets.toml` and put your key there (an environment variable `ANTHROPIC_API_KEY` or `ant auth login` also work).
-
-**Cost.** AI recognition is one short call per scan. Choose `claude-haiku-5-5` in *⚙ Options → Claude model* for the lowest cost, `claude-sonnet-5-5` for a middle option; `claude-opus-5-5` is the most accurate. Anyone who opens a public app can use your key and credit, so keep the app private (Settings → Sharing) or set a monthly spend limit in the Console.
-
-### Using Ollama online (free): a tunnel to your PC
-
-Streamlit Cloud cannot run Ollama, but it can use the Ollama of **your PC** through a tunnel. The model then runs on your computer: free, but it works only while the PC is on, Ollama is open and the tunnel window is running. The labels of the scanned files travel from Streamlit Cloud to your PC through the tunnel (HTTPS).
-
-Steps with ngrok (free account; your address stays the same every time; protected by a secret token). In PowerShell on the PC:
-
-1. Make sure Ollama works locally: `ollama run qwen3.5:9b "hola"`.
-2. Create a free account at ngrok.com, then install and connect ngrok (once):
-   ```
-   winget install ngrok.ngrok
-   ngrok config add-authtoken <the authtoken shown in the ngrok dashboard>
-   ```
-   In the ngrok dashboard, *Domains* shows your free address, e.g. `your-name.ngrok-free.dev`.
-3. Make a secret token (once) and keep it:
-   ```
-   [guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
-   ```
-4. Open `tunnel\ollama_ngrok.yaml`, replace `PUT_YOUR_TOKEN_HERE` with the token, save.
-5. Start the tunnel (leave this window open while you use the app):
-   ```
-   cd C:\Users\jerne\Models\python_simulator\tunnel
-   ngrok http 11434 --host-header=localhost:11434 --traffic-policy-file ollama_ngrok.yaml
-   ```
-6. In share.streamlit.io → your app → **Settings → Secrets** add (simple lines first, the `[OLLAMA_HEADERS]` block at the end):
-   ```toml
-   OLLAMA_URL = "https://your-name.ngrok-free.dev"
-
-   [OLLAMA_HEADERS]
-   Authorization = "Bearer <your token>"
-   ```
-7. After the restart, *Data agent → ⚙ Options* starts on "Ollama"; press **🔌 Test Ollama**.
-
-Notes: without the token, anybody who finds the address could use your PC's Ollama (Ollama has no password of its own); never put the token in GitHub. `OLLAMA_ORIGINS` and `OLLAMA_HOST` do not need to change (the tunnel talks to Ollama as `localhost`). If the PC is off, the app says so and you can switch to Claude or turn the AI off. Alternative without an account: `cloudflared tunnel --url http://localhost:11434 --http-host-header localhost:11434` gives a `https://….trycloudflare.com` address, but it changes every time and has no password, so use it only for short tests. `https://user:password@host` addresses (ngrok basic auth) are also accepted in `OLLAMA_URL`.
-
-**Without a key** the app still works: leave the 🧠 AI switch off and the keyword scan fills the parameters it recognises.
-
-## Data agent tab (fill the input data from source files)
-
-Loads your source files, finds in them the data the model needs, inserts it, and tells you what is still missing.
-
-```
-FAOSTAT ─┐
-DataBank ─┤      Scan files (seconds, no AI)          values found → input tables → ▶ Run simulation
-CAPMAS  ──┼──►   pattern of the 38 model inputs  ──►  table: found / missing, source, how it was matched
-ELMPS   ──┘                                            missing → which files to add  (optional: ask an AI)
-```
-
-1. **Sources**: upload files (Excel, CSV, PDF, Parquet, Stata .dta, TXT, JSON) or type a folder on your PC.
-2. **Scan files** (`egypt_sim/scanner.py`): dropping a file only reads it (the table shows *not scanned yet*); nothing is analysed or changed until you press **🔎 Scan files**. The model has a fixed list of 38 inputs (zone parameters, push-pull factors, scalars). Each one is searched in every sheet by its exact model name (`rural_initial`, `RuralInitial`, `InterOutRateRural`…) and by the usual indicator codes and labels (`POP_EST`, `UNEMP_RATE`, `WAGE_MEAN`, `SP.DYN.CBRT.IN`, "crude birth rate"…). The scanner finds the header row, the governorate/zone, urban/rural and year columns by itself, takes 2023 (or the closest year), converts units (% → fraction, per 1000 → per person), adds governorates into the 5 zones (sum for people, population-weighted mean for rates) and keeps the best match. `pop0` and `houses_initial` are derived (rural + urban, urban ÷ HouseholdSize). It takes a few seconds.
-   - The values found are **inserted** at once (choose *Replace* or *Fill only empty cells*); **Undo** restores the previous data.
-   - The table shows each parameter: found / partial / missing / derived, the values by zone, the file, how it was matched and the confidence ("national value used for every zone" is medium, values read from PDF text are low).
-   - For what is missing it says which data to add (e.g. "birth and death rates → CAPMAS vital statistics or World Bank SP.DYN.CBRT.IN"). Parameters not found keep their current value.
-   - **Run simulation with these data** runs the model at once.
-   - **Derivations**: when a parameter is not in the files as such, it is computed from related quantities with fixed formulas: rural = total − urban, urban = total × urban %, rural = total × (1 − urban %), birth/death rate = births/deaths ÷ population, HouseholdSize = urban population ÷ urban households, houses_initial = urban households (or urban_initial ÷ HouseholdSize), pop0 = total. The table shows status *derived* and the formula with every input and where it came from.
-   - **National-only files** (e.g. a Worldometer or World Bank table for all Egypt): totals such as rural or urban population are split into the 5 zones with the current zone shares of the model data, with confidence *low* and a note asking for zone or governorate data. Rates (birth, death) are used as one national value for every zone (*medium*).
-   - **🧠 AI recognition (optional switch)**: names in your files do not need to match. One quick call to an AI model (Ollama local or Claude) reads only the column names and indicator labels of your files (with one example value each, not the data) and says which label is which parameter, e.g. "Tasa natalidad (x1000)" = birth rate, "Habitantes" with a column Ámbito = Urbano/Rural = urban and rural population. The scanner then extracts, converts and aggregates the values exactly as for keyword matches; *What the AI recognised* lists each match with its reason. It is a single call, so it should take about a minute or less with qwen3.5:9b (not yet measured on a real PC).
-3. **Optional: ask an AI model** for what the scan did not find (useful for PDFs or unusual layouts). It is slower (minutes), only proposes values, and you review and apply them.
-
-**Checks against wrong values.** Every label the AI recognises is verified by fixed rules before it is used: it must contain a word for the concept (population, household, unemployment, attainment…) and none of the words of a different concept (completion rate, graduates, %, age group…); the AI's reason must quote the label, otherwise the match becomes low confidence. Values of dimension columns (Sex, Age group, "All age ranges") are never sent to the AI. Population totals must be plausible for Egypt (total 90–130 M, rural 30–90 M, urban 25–70 M) and rural + urban must agree with a total population found in the files. **Only medium and high confidence values are inserted**; low ones are shown with `inserted = no (low confidence)` unless you tick *Also insert low-confidence values*. A value is only inserted if it is plausible (for example ShareFemale 0.40–0.60, birth rate 5–60 per 1000, shares 0–1); otherwise the row says `rejected` and why. In long tables with more dimensions (Sex, Age group, Activity…) the scanner takes the Total / Both sexes rows, and units such as `1000 No` are multiplied by 1000. ShareFemale needs the female and total population (World Bank SP.POP.TOTL.FE.ZS, or FAOSTAT domain *Annual population* (OA)); a share of women among workers or internet users is not accepted. ShareLowEdu/MidEdu/HighEdu are derived from World Bank SE.SEC.CUAT.UP.ZS and SE.TER.CUAT.ST.ZS (adults 25+, confidence medium because the ELMPS categories may differ); school completion rates are not used. Format examples: `data/test/prueba_formato_faostat_poblacion_OA.csv` and `data/test/prueba_formato_worldbank_educacion.csv` (illustrative numbers, not official data).
-
-### Is this file useful? What did it change?
-
-Every file you drop (or read from a folder) is checked at once on its own: the file list shows **✅ yes / ⚠ weak / ❌ no**, and the **📋 Agent report** says why (which inputs it contains, or what it contains instead and why possible matches were rejected). Then all files are scanned again and the report lists every input cell that was filled for the first time or changed (before → after, and from which file), and how many inputs are still missing.
-
-For each new file the report also shows **📄 What is in this file**, a summary in plain language (`egypt_sim/summary.py`): what the file is (format, size, what one row is, which survey), what it talks about (topics found in the column names, variable labels and indicator names, with an example), where and when (governorates/zones, urban/rural split, years), whether it is **useful for the simulation** (✔ inputs found, ✖ inputs its topics relate to but that cannot be taken from it, and why, ○ topics the model does not use) and **what to do**. It is written by fixed rules, without AI, in milliseconds. When *recognise parameters by meaning (AI)* is on, the same AI engine (Claude or Ollama) rewrites it from the same facts: only names, labels and counts are sent, never the data rows.
-
-### The agent learns from you
-
-In **3 · Review** every row has a **your check** column: choose **✓ correct** or **✗ wrong** and press **🎓 Teach the agent**. The decision is saved in `data/agent_memory.json` (created on first use, plain JSON):
-
-- ✓ correct: the same column name or indicator label (in any file) is used first for that parameter next time;
-- ✗ wrong: that label is never used again for that parameter, neither by the keyword search nor by the AI, and the scan is redone at once. For a derived value (e.g. rural = total − urban) the decision applies to the labels it was computed from.
-
-**✍ Teach a mapping by hand** links a parameter (or a source quantity such as total population) to any column or indicator of your files. **🎓 What the agent has learned** lists every decision; you can forget rows, export the file, import a colleague's file, or reset it. The AI recognition step also receives these decisions as examples. Nothing is trained or sent anywhere: the agent gets more accurate because it reuses your decisions.
-
-
-If a file cannot be added, a red message under **Add sources** says why. Old Excel 97-2003 `.xls` files (FAOSTAT and other portals) need `xlrd`: run `pip install -r requirements.txt` once with the `.venv` active. Many portal `.xls` downloads are really HTML or CSV, and these are read too.
-
-Example with the project files: `elmps2023_governorates_long.csv` + `fuentes_tasas_migracion_elmps2023.xlsx` fill 19 of 38 inputs (populations, push-pull factors, inter-zone rates and destinations) with the same values as the model data.
-
-**Free engine: Ollama (local, recommended to start).** The tab has an *Engine* switch. "Ollama (free, local)" runs an open model on your PC: no cost, no limits, and the ELMPS data never leave the computer. It is less accurate than Claude, so review the proposals carefully. Set it up once:
-
-1. Install Ollama from ollama.com (Windows installer). It runs in the background.
-2. In a terminal download a model: `ollama pull qwen3.5:9b` (about 6 GB; needs ~8 GB of free RAM or GPU memory). With a strong PC (≥ 24 GB) `qwen3.5:35b-a3b` is more accurate. You can type any other Ollama model name in the *Local model* box.
-3. In the tab choose *Ollama (free, local)*, the model, and press **Run agent**. A run can take several minutes on a laptop.
-
-Local models cannot read PDF files directly: they search and read the extracted text of the pages. The local agent works one field at a time (e.g. `rural_initial` for the 5 zones) with short conversations, and is reminded once if it stops without recording a value. For governorate tables both engines use the `zone_aggregate` tool, which recognises the usual spellings of the 27 governorates (Kalyoubia, Alex., Fayoum…) and sums or averages them into the 5 zones.
-
-Tip for local models: choose few fields per run and write in *Extra instructions* where the data are, e.g. "rural_initial = POP_EST, Area == Rural, sum by zone".
-
-**Claude API key (only for the paid engine).** The agent needs access to the Claude API (a Claude Console account, separate from claude.ai):
-
-- Easiest: install the `ant` CLI and run `ant auth login` (browser sign-in, no key to copy), or
-- create a key at console.anthropic.com and set it before starting the app: in PowerShell `$env:ANTHROPIC_API_KEY = "sk-ant-..."`, then `streamlit run app.py`. You can also paste the key in the tab (kept only for the session).
-
-**Model and cost.** Default `claude-opus-5-5` (most accurate); `claude-sonnet-5-5` is cheaper and faster, `claude-haiku-5-5` the cheapest. The tab shows the tokens used and an approximate cost after each run (with a few small files a run usually costs from a few cents to about 1 US$ with Opus at "high" effort; long PDFs cost more). Refused requests are retried automatically on a fallback model (Opus/Sonnet only).
-
-## Changing data
-
-- With the **Data agent** tab (see above), from your source files.
-- Easiest: change values in the **Input data** tab and press Run. Those edits last until you close the app; use the download buttons to keep them.
-- Permanent: the data are in `data/`. If you change a value in an Excel file, save it and restart the app (`Ctrl + C`, then `streamlit run app.py`).
-- Column names `abroad_*` and `emig_*` are both accepted.
-- All equations are in `egypt_sim/model.py`, in the function `run`, with the same names as in AnyLogic.
-
-## Using it from Python (no interface)
-
-```python
-from egypt_sim import run, scenario_settings
-
-r = run(scenario_settings(3, years=27))      # S3 to 2050
-r["national"].to_excel("s3_2050.xlsx")       # national totals by month
-r["zones"].query("zone == 'GreaterCairo'")   # all variables for Cairo
-```
+- [Main README](../README.md): what SPIGA is and how the model works.
+- [Data agent, AI engines and online use](docs/data_agent_and_online.md): how the scan works, Ollama, Claude and Streamlit Cloud.
+- [Technical notes](docs/technical_notes.md): validation, calibration, differences from AnyLogic, use from Python, logos and credits.

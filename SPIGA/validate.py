@@ -22,9 +22,9 @@ def main() -> None:
     ok = True
     print(f"{'Scenario':<24}{'Prop AnyLogic':>14}{'Prop Python':>13}{'Abroad AnyLogic':>17}{'Abroad Python':>15}")
     for s, (prop_ref, abroad_ref) in ANYLOGIC.items():
-        # anylogic_urban_birth_bug=True reproduces the .alp as it is today (see README).
+        # anylogic_urban_birth_bug=True reproduces the .alp as it is today (see docs/technical_notes.md).
         st = scenario_settings(s, anylogic_urban_birth_bug=True, birth_trend=0.0, reclass_rate=0.0)  # .alp has no calibration yet
-        r = run(st, load_data(REF / "parametros_zonas_anylogic.xlsx", REF / "escenarios_push_pull.xlsx"))
+        r = run(st, load_data(REF / "zone_parameters_anylogic.xlsx", REF / "scenarios_push_pull.xlsx"))
         z = r["zones"]
         u = z[(z.zone == "RuralUpperEgypt") & (z.time == z.time.max())].iloc[0]
         dp = abs(u.Prop - prop_ref)

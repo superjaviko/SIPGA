@@ -1,5 +1,5 @@
 # ngrok Traffic Policy: only requests that carry your secret token reach Ollama.
-# Replace PUT_YOUR_TOKEN_HERE with the token you generated (see README, "Using Ollama online").
+# Replace PUT_YOUR_TOKEN_HERE with the token you generated (see docs/data_agent_and_online.md, "Using Ollama online").
 # Start the tunnel with:  ngrok http 11434 --host-header=localhost:11434 --traffic-policy-file ollama_ngrok.yaml
 on_http_request:
   - expressions:
